@@ -374,10 +374,23 @@ export type SurfaceOp =
   | { op: 'replace'; start: number; end: number }
 
 /**
+ * Options accepted by {@link Session.append} for every event type.
+ */
+export interface AppendOptions {
+  /**
+   * Marks the event safe to skip for a reader that does not recognize `type`.
+   * Absent means required (the default): an unrecognized required event refuses
+   * session reconstruction. Set `true` only on purely informational records
+   * whose loss cannot affect reconstruction.
+   */
+  ignorable?: true
+}
+
+/**
  * Surface placement and cited source-event seqs for {@link Session.append}. Required on
  * message-producing events and forbidden on log-only events.
  */
-export interface SurfaceIntent {
+export interface SurfaceIntent extends AppendOptions {
   surfaceOp: SurfaceOp
   /**
    * Complete set of known source-event seqs. `assistant/message` may use a

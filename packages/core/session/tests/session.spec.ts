@@ -1088,6 +1088,25 @@ describe('Session', () => {
     ])
     expect(marked.events[0]?.ignorable).toBe(true)
   })
+
+  it('emits ignorable on append when the caller marks the event ignorable', () => {
+    const session = Session.create(SessionId('append-ignorable'))
+
+    const marked = session.append('turn/start', { turn: 1 }, { ignorable: true })
+    expect(marked.ignorable).toBe(true)
+    expect(session.events[0]?.ignorable).toBe(true)
+
+    // Absent marker stays required (absent from the envelope).
+    const plain = session.append('turn/start', { turn: 2 })
+    expect(plain.ignorable).toBeUndefined()
+
+    // Surface events carry the marker alongside their surface metadata.
+    const surface = session.append('user/message', createUserMessage({
+      content: [{ type: 'text', text: 'hi' }], source: { kind: 'user' },
+    }), { surfaceOp: 'append', ignorable: true })
+    expect(surface.ignorable).toBe(true)
+    expect(surface.surfaceOp).toBe('append')
+  })
 })
 
 
